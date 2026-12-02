@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.4.0](https://github.com/smorinlabs/lost-sessions/compare/v0.3.2...v0.4.0) (2026-12-02)
+
+
+### Features
+
+* add antigravity (agy) agent plugin, evidence hook, and plugin manifest ([499cd71](https://github.com/smorinlabs/lost-sessions/commit/499cd71d886bfaceddbaa59d86bfbfe67e7b93b1))
+
+
+### Bug Fixes
+
+* **agy:** harden truncated created_at, argv parsing, and resume quoting ([07b94ec](https://github.com/smorinlabs/lost-sessions/commit/07b94ece1ac8367db73a447f6753187ceb7986fe))
+
+
+### Dependencies
+
+* **deps:** update astral tooling to uv 0.13.12, ruff 0.17.6, and ty 1.0.0 ([3e45ff7](https://github.com/smorinlabs/lost-sessions/commit/3e45ff7b888c03be4e7bea89eadc3fdf2afa6f68))
+
 ## [0.3.2](https://github.com/smorinlabs/lost-sessions/compare/v0.3.1...v0.3.2) (2026-11-24)
 
 
