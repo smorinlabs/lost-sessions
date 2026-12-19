@@ -258,18 +258,18 @@ def test_heavy_jobs_follow_the_code_output():
         (
             "lint",
             [
-                "uv run --no-sync ruff check .",
-                "uv run --no-sync ruff format --check .",
-                "taplo check '**/*.toml'",
-                "bash scripts/check-shell.sh",
-                "uv run --no-sync sphinx-build -W -b html docs/source docs/_build/html",
+                "just lint",
+                "just format-check",
+                "just check-toml",
+                "just check-shell",
+                "just docs-check",
             ],
         ),
         (
             "typecheck",
             [
-                "uv run --no-sync ty check src/lost_sessions/",
-                "uv run --no-sync lint-imports",
+                "just typecheck",
+                "just lint-imports",
             ],
         ),
     ],
