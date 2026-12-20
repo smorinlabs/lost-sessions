@@ -54,7 +54,7 @@ def test_triage_job_permissions_are_minimal():
 
 
 def test_muse_credential_is_scoped_to_agent_and_presence_check():
-    agent = _step_named("Diagnose and repair with Muse Spark")
+    agent = _step_named("Diagnose and repair with Muse")
     assert agent["env"]["ANTHROPIC_AUTH_TOKEN"] == "${{ secrets.META_MUSE_CI_API_KEY }}"
     assert agent["with"]["anthropic_api_key"] == "${{ secrets.META_MUSE_CI_API_KEY }}"
     assert (
@@ -65,7 +65,7 @@ def test_muse_credential_is_scoped_to_agent_and_presence_check():
     )
     for step in _job()["steps"]:
         if step["name"] not in {
-            "Diagnose and repair with Muse Spark",
+            "Diagnose and repair with Muse",
             "Check Meta credential is configured",
         }:
             assert "META_MUSE_CI_API_KEY" not in str(step)
@@ -92,13 +92,13 @@ def test_validation_runs_on_failure_but_publication_requires_success():
 
 
 def test_action_uses_prepared_prompt_and_scoped_permissions():
-    agent = _step_named("Diagnose and repair with Muse Spark")
+    agent = _step_named("Diagnose and repair with Muse")
     assert agent["uses"].startswith(
         "anthropics/claude-code-action@f3b070c88125d33dbae5653df5f143101d4ea9dc"
     )
     assert agent["with"]["prompt"] == "${{ steps.prepare.outputs.prompt }}"
     args = agent["with"]["claude_args"]
-    assert "--permission-mode dontAsk" in args and "--max-turns 20" in args
+    assert "--permission-mode dontAsk" in args and "--max-turns 32" in args
     assert "--settings" in args and "--strict-mcp-config" in args
     allowed = args.split("--allowedTools", 1)[1].split("--disallowedTools", 1)[0]
     assert "Edit" not in allowed and "Write" not in allowed
@@ -395,7 +395,7 @@ def test_agent_profile_uses_readonly_tools_and_no_global_edit_grant():
 def test_policy_pins_model_and_organization():
     policy = json.loads((ROOT / ".github/muse-audit-triage/policy.json").read_text())
     assert policy["schema_version"] == 2
-    assert policy["model"] == "muse-spark-1.3-contributor"
+    assert policy["model"] == "muse-ember-1.1"
     assert policy["organization"] == "smorinlabs"
     assert policy["activation_variable"] == "MUSE_AUDIT_TRIAGE_ENABLED"
 
@@ -517,3 +517,71 @@ def test_download_job_log_preserves_fetch_failure_paths(log_transport, redirect,
         audit_triage.download_logs(_JOB_LOG_URL, "fixture-token")
     if redirect:
         assert requests[1].get_header("Authorization") is None
+
+
+def test_validate_audited_policy_allows_retired_contributor_for_same_org(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    audit_triage.git(repo, "init", "-q", "-b", "main")
+    audit_triage.git(repo, "config", "user.name", "Fixture")
+    audit_triage.git(repo, "config", "user.email", "fixture@example.invalid")
+    policy_dir = repo / ".github/muse-audit-triage"
+    scripts_dir = repo / ".github/scripts"
+    policy_dir.mkdir(parents=True)
+    scripts_dir.mkdir(parents=True)
+    (policy_dir / "triage-settings.json").write_text("{}")
+    (scripts_dir / "muse_audit_triage.py").write_text("# v0.6.0\n")
+    (policy_dir / "policy.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 2,
+                "organization": "smorinlabs",
+                "model": "muse-spark-1.3-contributor",
+            }
+        )
+    )
+    audit_triage.git(repo, "add", ".")
+    audit_triage.git(repo, "commit", "-qm", "spark contributor era")
+    spark_sha = audit_triage.git(repo, "rev-parse", "HEAD").strip()
+
+    audit_triage.validate_audited_policy(
+        repo, spark_sha, "muse-ember-1.1", "smorinlabs"
+    )
+    with pytest.raises(audit_triage.RefusalError, match="different model"):
+        audit_triage.validate_audited_policy(
+            repo, spark_sha, "muse-ember-1.1", "other-org"
+        )
+
+    (policy_dir / "policy.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 2,
+                "organization": "smorinlabs",
+                "model": "muse-spark-1.3",
+            }
+        )
+    )
+    audit_triage.git(repo, "add", ".")
+    audit_triage.git(repo, "commit", "-qm", "different active model")
+    other_active_sha = audit_triage.git(repo, "rev-parse", "HEAD").strip()
+    with pytest.raises(audit_triage.RefusalError, match="different model"):
+        audit_triage.validate_audited_policy(
+            repo, other_active_sha, "muse-ember-1.1", "smorinlabs"
+        )
+
+    (policy_dir / "policy.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 2,
+                "organization": "smorinlabs",
+                "model": ["muse-spark-1.3-contributor"],
+            }
+        )
+    )
+    audit_triage.git(repo, "add", ".")
+    audit_triage.git(repo, "commit", "-qm", "unhashable historic model")
+    unhashable_sha = audit_triage.git(repo, "rev-parse", "HEAD").strip()
+    with pytest.raises(audit_triage.RefusalError, match="different model"):
+        audit_triage.validate_audited_policy(
+            repo, unhashable_sha, "muse-ember-1.1", "smorinlabs"
+        )
