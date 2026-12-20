@@ -98,7 +98,7 @@ def test_action_uses_prepared_prompt_and_scoped_permissions():
     )
     assert agent["with"]["prompt"] == "${{ steps.prepare.outputs.prompt }}"
     args = agent["with"]["claude_args"]
-    assert "--permission-mode dontAsk" in args and "--max-turns 20" in args
+    assert "--permission-mode dontAsk" in args and "--max-turns 32" in args
     assert "--settings" in args and "--strict-mcp-config" in args
     allowed = args.split("--allowedTools", 1)[1].split("--disallowedTools", 1)[0]
     assert "Edit" not in allowed and "Write" not in allowed
