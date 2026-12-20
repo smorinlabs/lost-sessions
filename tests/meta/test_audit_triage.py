@@ -517,3 +517,54 @@ def test_download_job_log_preserves_fetch_failure_paths(log_transport, redirect,
         audit_triage.download_logs(_JOB_LOG_URL, "fixture-token")
     if redirect:
         assert requests[1].get_header("Authorization") is None
+
+
+def test_validate_audited_policy_allows_retired_contributor_for_same_org(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    audit_triage.git(repo, "init", "-q", "-b", "main")
+    audit_triage.git(repo, "config", "user.name", "Fixture")
+    audit_triage.git(repo, "config", "user.email", "fixture@example.invalid")
+    policy_dir = repo / ".github/muse-audit-triage"
+    scripts_dir = repo / ".github/scripts"
+    policy_dir.mkdir(parents=True)
+    scripts_dir.mkdir(parents=True)
+    (policy_dir / "triage-settings.json").write_text("{}")
+    (scripts_dir / "muse_audit_triage.py").write_text("# v0.6.0\n")
+    (policy_dir / "policy.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 2,
+                "organization": "smorinlabs",
+                "model": "muse-spark-1.3-contributor",
+            }
+        )
+    )
+    audit_triage.git(repo, "add", ".")
+    audit_triage.git(repo, "commit", "-qm", "spark contributor era")
+    spark_sha = audit_triage.git(repo, "rev-parse", "HEAD").strip()
+
+    audit_triage.validate_audited_policy(
+        repo, spark_sha, "muse-ember-1.1", "smorinlabs"
+    )
+    with pytest.raises(audit_triage.RefusalError, match="different model"):
+        audit_triage.validate_audited_policy(
+            repo, spark_sha, "muse-ember-1.1", "other-org"
+        )
+
+    (policy_dir / "policy.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 2,
+                "organization": "smorinlabs",
+                "model": "muse-spark-1.3",
+            }
+        )
+    )
+    audit_triage.git(repo, "add", ".")
+    audit_triage.git(repo, "commit", "-qm", "different active model")
+    other_active_sha = audit_triage.git(repo, "rev-parse", "HEAD").strip()
+    with pytest.raises(audit_triage.RefusalError, match="different model"):
+        audit_triage.validate_audited_policy(
+            repo, other_active_sha, "muse-ember-1.1", "smorinlabs"
+        )
