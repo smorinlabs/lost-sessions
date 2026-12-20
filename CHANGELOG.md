@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.4.0](https://github.com/smorinlabs/lost-sessions/compare/v0.3.2...v0.4.0) (2026-12-20)
+
+
+### Features
+
+* add antigravity (agy) agent plugin, evidence hook, and plugin manifest ([499cd71](https://github.com/smorinlabs/lost-sessions/commit/499cd71d886bfaceddbaa59d86bfbfe67e7b93b1))
+
+
+### Bug Fixes
+
+* **agy:** harden truncated created_at, argv parsing, and resume quoting ([07b94ec](https://github.com/smorinlabs/lost-sessions/commit/07b94ece1ac8367db73a447f6753187ceb7986fe))
+* **ci:** preserve pytest positional arguments ([2f25d27](https://github.com/smorinlabs/lost-sessions/commit/2f25d277e860322b2152f9a36c8510003252428a))
+* **ci:** sync all extras in ci-local and check staged files ([d8f6cb9](https://github.com/smorinlabs/lost-sessions/commit/d8f6cb9eb7fecfd8658bbe15295f433a2bfd93bb))
+* **muse:** allow retired contributor replay and drop legacy opencode.json ([6b472a0](https://github.com/smorinlabs/lost-sessions/commit/6b472a07c0d99dc1251ca6592ed2397a7eb280e3))
+* **muse:** guard non-string historic model in triage replay ([a517e2a](https://github.com/smorinlabs/lost-sessions/commit/a517e2a6454ca11766271b1b111d4ec7f31718ef))
+
+
+### Dependencies
+
+* **deps:** update astral tooling to uv 0.13.12, ruff 0.17.6, and ty 1.0.0 ([3e45ff7](https://github.com/smorinlabs/lost-sessions/commit/3e45ff7b888c03be4e7bea89eadc3fdf2afa6f68))
+
 ## [0.3.2](https://github.com/smorinlabs/lost-sessions/compare/v0.3.1...v0.3.2) (2026-11-24)
 
 
