@@ -54,7 +54,7 @@ def test_triage_job_permissions_are_minimal():
 
 
 def test_muse_credential_is_scoped_to_agent_and_presence_check():
-    agent = _step_named("Diagnose and repair with Muse Spark")
+    agent = _step_named("Diagnose and repair with Muse")
     assert agent["env"]["ANTHROPIC_AUTH_TOKEN"] == "${{ secrets.META_MUSE_CI_API_KEY }}"
     assert agent["with"]["anthropic_api_key"] == "${{ secrets.META_MUSE_CI_API_KEY }}"
     assert (
@@ -65,7 +65,7 @@ def test_muse_credential_is_scoped_to_agent_and_presence_check():
     )
     for step in _job()["steps"]:
         if step["name"] not in {
-            "Diagnose and repair with Muse Spark",
+            "Diagnose and repair with Muse",
             "Check Meta credential is configured",
         }:
             assert "META_MUSE_CI_API_KEY" not in str(step)
@@ -92,7 +92,7 @@ def test_validation_runs_on_failure_but_publication_requires_success():
 
 
 def test_action_uses_prepared_prompt_and_scoped_permissions():
-    agent = _step_named("Diagnose and repair with Muse Spark")
+    agent = _step_named("Diagnose and repair with Muse")
     assert agent["uses"].startswith(
         "anthropics/claude-code-action@f3b070c88125d33dbae5653df5f143101d4ea9dc"
     )
@@ -395,7 +395,7 @@ def test_agent_profile_uses_readonly_tools_and_no_global_edit_grant():
 def test_policy_pins_model_and_organization():
     policy = json.loads((ROOT / ".github/muse-audit-triage/policy.json").read_text())
     assert policy["schema_version"] == 2
-    assert policy["model"] == "muse-spark-1.3-contributor"
+    assert policy["model"] == "muse-ember-1.1"
     assert policy["organization"] == "smorinlabs"
     assert policy["activation_variable"] == "MUSE_AUDIT_TRIAGE_ENABLED"
 
