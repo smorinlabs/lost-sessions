@@ -568,3 +568,20 @@ def test_validate_audited_policy_allows_retired_contributor_for_same_org(tmp_pat
         audit_triage.validate_audited_policy(
             repo, other_active_sha, "muse-ember-1.1", "smorinlabs"
         )
+
+    (policy_dir / "policy.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 2,
+                "organization": "smorinlabs",
+                "model": ["muse-spark-1.3-contributor"],
+            }
+        )
+    )
+    audit_triage.git(repo, "add", ".")
+    audit_triage.git(repo, "commit", "-qm", "unhashable historic model")
+    unhashable_sha = audit_triage.git(repo, "rev-parse", "HEAD").strip()
+    with pytest.raises(audit_triage.RefusalError, match="different model"):
+        audit_triage.validate_audited_policy(
+            repo, unhashable_sha, "muse-ember-1.1", "smorinlabs"
+        )
